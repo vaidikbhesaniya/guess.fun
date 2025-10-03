@@ -5,7 +5,7 @@ import { Server } from 'socket.io';
 import { nanoid } from 'nanoid';
 
 const dev = process.env.NODE_ENV !== 'production';
-const hostname = 'localhost';
+const hostname = 'https://guess-fun.onrender.com';
 const port = 3000;
 
 const app = next({ dev, hostname, port });

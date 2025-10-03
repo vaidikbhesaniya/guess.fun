@@ -9,7 +9,7 @@ import { useSocket } from '@/hooks/useSocket';
 
 export default function Home() {
   const [gameState, setGameState] = useState<'intro' | 'lobby' | 'playing'>('intro');
-  const { socket, isConnected } = useSocket();
+  const { socket } = useSocket();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900">

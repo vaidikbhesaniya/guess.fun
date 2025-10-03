@@ -87,7 +87,7 @@ export default function GameLobby({ socket, onGameStart, onBack }: GameLobbyProp
       onGameStart();
     });
 
-    socket.on('reminder', (data) => {
+    socket.on('reminder', () => {
       setShowReminder(true);
       setTimeout(() => setShowReminder(false), 3000);
     });

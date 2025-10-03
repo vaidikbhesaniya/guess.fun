@@ -26,10 +26,15 @@ export default function GamePlay({ socket, onGameEnd }: GamePlayProps) {
   const [submittedCount, setSubmittedCount] = useState(0);
   const [totalAlive, setTotalAlive] = useState(0);
   const [showRoundResult, setShowRoundResult] = useState(false);
-  const [roundResult, setRoundResult] = useState<any>(null);
+  const [roundResult, setRoundResult] = useState<{
+    round: number;
+    choices: Record<string, number>;
+    target: number;
+    winner: string;
+    eliminated: string;
+  } | null>(null);
   const [gameWinner, setGameWinner] = useState<Player | null>(null);
   const [showGameEnd, setShowGameEnd] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -159,6 +164,10 @@ export default function GamePlay({ socket, onGameEnd }: GamePlayProps) {
     setMyChoice(random.toString());
   };
 
+  const currentPlayer = players.find(p => p.id === socket?.id);
+  const isAlive = currentPlayer?.alive ?? true; // Default to true until we know otherwise
+  const alivePlayers = players.filter(p => p.alive);
+
   // Auto-submit when timer reaches 0
   useEffect(() => {
     if (timeLeft === 0 && !hasSubmitted && isAlive && socket) {
@@ -167,11 +176,7 @@ export default function GamePlay({ socket, onGameEnd }: GamePlayProps) {
       setHasSubmitted(true);
       setMyChoice(randomChoice.toString());
     }
-  }, [timeLeft, hasSubmitted, socket]);
-
-  const currentPlayer = players.find(p => p.id === socket?.id);
-  const isAlive = currentPlayer?.alive ?? true; // Default to true until we know otherwise
-  const alivePlayers = players.filter(p => p.alive);
+  }, [timeLeft, hasSubmitted, isAlive, socket]);
 
   if (showGameEnd) {
     return (
@@ -331,7 +336,7 @@ export default function GamePlay({ socket, onGameEnd }: GamePlayProps) {
                 >
                   💀
                 </motion.div>
-                <p className="text-3xl text-red-400 font-bold mb-2">You've been eliminated!</p>
+                <p className="text-3xl text-red-400 font-bold mb-2">You&apos;ve been eliminated!</p>
                 <p className="text-xl text-purple-200">Watch the remaining players battle it out</p>
               </div>
             )}
@@ -439,7 +444,7 @@ export default function GamePlay({ socket, onGameEnd }: GamePlayProps) {
                 <div className="bg-white/20 rounded-xl p-4">
                   <p className="text-lg text-white mb-2 text-center">All Choices:</p>
                   <div className="flex flex-wrap gap-2 justify-center">
-                    {Object.entries(roundResult.choices).map(([playerId, choice]: [string, any]) => (
+                    {Object.entries(roundResult.choices).map(([playerId, choice]) => (
                       <div
                         key={playerId}
                         className={`px-4 py-2 rounded-lg font-bold ${

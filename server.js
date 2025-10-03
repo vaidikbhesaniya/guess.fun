@@ -1,16 +1,15 @@
 import { createServer } from 'http';
-import { parse } from 'url';
 import next from 'next';
 import { Server } from 'socket.io';
 import { nanoid } from 'nanoid';
 
 const dev = process.env.NODE_ENV !== 'production';
-const hostname = 'https://guess-fun.onrender.com';
-const port = 3000;
+// On Render (and most PaaS), you must listen on 0.0.0.0 and the provided PORT
+const hostname = '0.0.0.0';
+const port = parseInt(process.env.PORT || '3000', 10);
 
 const app = next({ dev, hostname, port });
 const handle = app.getRequestHandler();
-
 // Game state
 const rooms = new Map();
 
@@ -362,7 +361,7 @@ app.prepare().then(() => {
       console.error(err);
       process.exit(1);
     })
-    .listen(port, () => {
+    .listen(port, hostname, () => {
       console.log(`> Ready on http://${hostname}:${port}`);
     });
 });
